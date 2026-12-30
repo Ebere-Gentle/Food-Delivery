@@ -30,7 +30,9 @@ Deno.serve(async(req:Request)=>{
   const address=fulfillment==="delivery"?body.delivery_address:null;
   if(fulfillment==="delivery"&&(!address?.recipient_name||!address?.phone||!address?.address_line||!address?.city))return reply({error:"Enter recipient, phone number and complete delivery address."},400);
   const lines=products.map((p:any)=>{const quantity=quantities.get(p.id)!,unit=Number(p.price);return{store_id:store.id,product_id:p.id,product_name:p.name,unit_price:unit,quantity,line_total:Number((unit*quantity).toFixed(2))};});
-  const subtotal=Number(lines.reduce((s:number,l:any)=>s+l.line_total,0).toFixed(2)),deliveryFee=0;
+  const subtotal=Number(lines.reduce((s:number,l:any)=>s+l.line_total,0).toFixed(2));
+  let deliveryFee=0;
+  if(fulfillment==="delivery"){const zone=String(body.delivery_zone||"");const {data:z,error:ze}=await admin.from("fm_delivery_zones").select("fee").eq("zone_name",zone).eq("city",address.city).eq("is_active",true).single();if(ze||!z)return reply({error:"Choose a valid active delivery zone in Owo."},400);deliveryFee=Number(z.fee);address.delivery_zone=zone;}
   const orderNumber=`FD-${new Date().toISOString().slice(0,10).replaceAll("-","")}-${crypto.randomUUID().slice(0,8).toUpperCase()}`;
   const {data:order,error:oe}=await admin.from("fm_orders").insert({order_number:orderNumber,customer_id:user.id,store_id:store.id,fulfillment_type:fulfillment,delivery_method:method,delivery_address:address,subtotal,delivery_fee:deliveryFee,total_amount:subtotal+deliveryFee,order_status:"awaiting_payment",payment_status:"pending",customer_note:String(body.customer_note||"").slice(0,1000)||null}).select("id,order_number,total_amount").single();
   if(oe)throw oe;
