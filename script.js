@@ -11,13 +11,13 @@ const navbarLinks = document.querySelectorAll("[data-nav-link]");
 const menuToggleBtn = document.querySelector("[data-menu-toggle-btn]");
 
 
-menuToggleBtn.addEventListener("click", function () {
+if (menuToggleBtn && navbar) menuToggleBtn.addEventListener("click", function () {
   navbar.classList.toggle("active");
   this.classList.toggle("active");
 });
 
 for (let i = 0; i < navbarLinks.length; i++) {
-  navbarLinks[i].addEventListener("click", function () {
+  if (navbarLinks[i] && navbar && menuToggleBtn) navbarLinks[i].addEventListener("click", function () {
     navbar.classList.toggle("active");
     menuToggleBtn.classList.toggle("active");
   });
@@ -56,7 +56,7 @@ const searchCloseBtn = document.querySelector("[data-search-close-btn]");
 const searchBoxElems = [searchBtn, searchSubmitBtn, searchCloseBtn];
 
 for (let i = 0; i < searchBoxElems.length; i++) {
-  searchBoxElems[i].addEventListener("click", function () {
+  if (searchBoxElems[i] && searchContainer) searchBoxElems[i].addEventListener("click", function () {
     searchContainer.classList.toggle("active");
     document.body.classList.toggle("active");
   });
@@ -75,6 +75,7 @@ let lastScrollPos = 0;
 
 window.addEventListener("scroll", function () {
 
+  if (!deliveryBoy) return;
   let deliveryBoyTopPos = deliveryBoy.getBoundingClientRect().top;
 
   if (deliveryBoyTopPos < 500 && deliveryBoyTopPos > -250) {
